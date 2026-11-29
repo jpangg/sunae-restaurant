@@ -22,7 +22,7 @@
 :root[data-theme="dark"]{
   --bg:#131917; --panel:#1b2321; --fg:#e4ebe8; --muted:#97a6a1; --line:#2c3734;
   --food:#f07a52; --cafe:#4cbfa9; --bar:#e07fbf; --snack:#e3b04b; --station:#8f9bff; --ring:#4d5c57; --mapbg:#18201e; --chip:#24302d; color-scheme:dark}
-body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:14px;line-height:1.5}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:14px;line-height:1.5;word-break:keep-all}
 .wrap{max-width:1400px;margin:0 auto;padding-block:20px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
 header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px}
 h1{font-size:1.5rem;margin:0;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
@@ -31,16 +31,18 @@ h1{font-size:1.5rem;margin:0;font-weight:700;letter-spacing:-.01em;text-wrap:bal
 .stat b{display:block;font-family:var(--mono);font-size:1.25rem}
 .stat span{color:var(--muted);font-size:12px}
 .stat.food b{color:var(--food)} .stat.cafe b{color:var(--cafe)} .stat.bar b{color:var(--bar)} .stat.snack b{color:var(--snack)}
-.main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+/* 목록이 메인(왼쪽·넓게), 지도는 오른쪽 보조 패널로 고정 */
+.main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
 @media (max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
 .mapbox{position:sticky;top:max(12px,env(safe-area-inset-top,0px));border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--mapbg)}
 @media (max-width:860px){.mapbox{position:relative;top:0}}
-#map{height:min(72vh,680px);min-height:320px;background:var(--mapbg)}
-@media (max-width:860px){#map{height:52vh}}
+#map{height:min(78vh,720px);min-height:320px;background:var(--mapbg)}
+@media (max-width:860px){#map{height:45vh}}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;padding:8px 12px;border-top:1px solid var(--line);background:var(--panel);font-size:12px;color:var(--muted)}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;min-width:0}
-.filters{padding:12px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line)}
+.filters{padding:12px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line);background:var(--panel);border-radius:10px 10px 0 0}
+@media (min-width:861px){.filters{position:sticky;top:env(safe-area-inset-top,0px);z-index:5}}
 input[type=search]{width:100%;box-sizing:border-box;font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
 input:focus-visible,button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--station);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -53,14 +55,13 @@ label.rng input{flex:1}
 label.rng output{font-family:var(--mono);color:var(--fg);min-width:54px;text-align:right}
 select{font:inherit;font-size:13px;padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
 .count{font-size:12px;color:var(--muted);padding:8px 12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
-ol.list{list-style:none;margin:0;padding:0;max-height:min(70vh,720px);overflow:auto}
-@media (max-width:860px){ol.list{max-height:none}}
-.item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+ol.list{list-style:none;margin:0;padding:0}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 10px;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer}
 .item:hover,.item.on{background:var(--chip)}
 .item .dot{margin-top:6px}
-.item .nm{font-weight:500;overflow-wrap:anywhere}
-.item .ds{font-family:var(--mono);font-size:12px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
-.item .meta{grid-column:2/4;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.item .nm{font-weight:500;font-size:15px;overflow-wrap:anywhere}
+.item .ds{font-family:var(--mono);font-size:13px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.item .meta{grid-column:2/4;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 .item .meta a{color:var(--station);text-decoration:none;white-space:nowrap}
 .item .meta a:hover{text-decoration:underline}
 .empty{padding:24px 12px;color:var(--muted)}
@@ -108,18 +109,6 @@ footer{font-size:12px;color:var(--muted)}
   </header>
 
   <div class="main">
-    <div class="mapbox">
-      <div id="map" role="application" aria-label="수내역 주변 음식점 지도"></div>
-      <div class="legend">
-        <span><i class="dot" style="background:var(--food)"></i>음식점</span>
-        <span><i class="dot" style="background:var(--bar)"></i>술집</span>
-        <span><i class="dot" style="background:var(--snack)"></i>간식</span>
-        <span><i class="dot" style="background:var(--cafe)"></i>카페</span>
-        <span><i class="dot" style="background:var(--station)"></i>수내역</span>
-        <span>동심원 250 · 500 · 1000m</span>
-      </div>
-    </div>
-
     <section class="panel" aria-label="목록">
       <div class="filters">
         <input type="search" id="q" placeholder="이름·업종·주소 검색 (예: 국밥, 스타벅스, 수내로)" autocomplete="off">
@@ -139,6 +128,18 @@ footer{font-size:12px;color:var(--muted)}
       <div class="count" id="count">불러오는 중…</div>
       <ol class="list" id="list"></ol>
     </section>
+
+    <div class="mapbox">
+      <div id="map" role="application" aria-label="수내역 주변 음식점 지도"></div>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--food)"></i>음식점</span>
+        <span><i class="dot" style="background:var(--bar)"></i>술집</span>
+        <span><i class="dot" style="background:var(--snack)"></i>간식</span>
+        <span><i class="dot" style="background:var(--cafe)"></i>카페</span>
+        <span><i class="dot" style="background:var(--station)"></i>수내역</span>
+        <span>동심원 250 · 500 · 1000m</span>
+      </div>
+    </div>
   </div>
   <footer>거리는 역 좌표 기준 직선거리입니다. 카카오 장소 데이터는 폐업·이전이 늦게 반영될 수 있으니 방문 전 카카오맵에서 확인하세요.</footer>
 </div>
@@ -215,7 +216,8 @@ function highlight(id,fly){
   document.querySelectorAll(".item.on").forEach(e=>e.classList.remove("on"));
   const li=document.querySelector(`.item[data-id="${id}"]`);
   if(li){li.classList.add("on");if(!fly)li.scrollIntoView({block:"nearest"})}
-  if(fly&&m){map.setView([p.y,p.x],Math.max(map.getZoom(),17));m.openPopup()}
+  if(fly&&m){map.setView([p.y,p.x],Math.max(map.getZoom(),17));m.openPopup();
+    if(matchMedia("(max-width:860px)").matches)document.querySelector(".mapbox").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})}
 }
 function stats(){
   const n=g=>P.filter(p=>p.g===g).length;
