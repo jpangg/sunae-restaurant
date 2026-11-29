@@ -1,4 +1,6 @@
-"""월간 갱신: 카카오 로컬 API로 다시 조회하고 places.json, map/places.json, README, 지도 페이지의 조회일을 갱신한다.
+"""월간 갱신: 카카오 로컬 API로 다시 조회하고 places.json, map/places.json, first_seen.json, README, 지도 페이지의 조회일을 갱신한다.
+
+first_seen.json 은 카카오 장소 id → 처음 발견한 날짜. 지도는 가장 최근 갱신에서 처음 발견된 곳을 NEW로 표시한다.
 
 사용: KAKAO_REST_API_KEY=... python3 update.py
 """
@@ -24,14 +26,23 @@ def main():
     if len(places) < 100:
         sys.exit(f"결과가 {len(places)}곳뿐이라 갱신을 중단합니다 (API 오류 의심).")
 
-    rows = [{"n": p["place_name"], "g": p["category_group_code"],
+    today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).date().isoformat()
+    fs_path = P("first_seen.json")
+    first_seen = json.load(open(fs_path, encoding="utf-8")) if os.path.exists(fs_path) else {}
+    new_ids = [p["id"] for p in places if p["id"] not in first_seen]
+    for i in new_ids:
+        first_seen[i] = today
+    with open(fs_path, "w", encoding="utf-8") as f:
+        json.dump(dict(sorted(first_seen.items())), f, ensure_ascii=False, indent=0)
+        f.write("\n")
+
+    rows = [{"i": p["id"], "f": first_seen[p["id"]], "n": p["place_name"], "g": p["category_group_code"],
              "c": p["category_name"].replace("음식점 > ", ""), "d": p["distance_m"],
              "a": p["road_address_name"] or p["address_name"], "t": p["phone"], "u": p["place_url"],
              "x": round(float(p["x"]), 6), "y": round(float(p["y"]), 6)} for p in places]
     with open(P("map", "places.json"), "w", encoding="utf-8") as f:
         f.write("[\n" + ",\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n]\n")
 
-    today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).date().isoformat()
     cnt = collections.Counter(group(p) for p in places)
     summary = (f"- 전체 {len(places)}곳: 음식점 {cnt['음식점']}곳, 술집 {cnt['술집']}곳, "
                f"간식 {cnt['간식']}곳, 카페 {cnt['카페']}곳")
@@ -46,6 +57,10 @@ def main():
     open(P("map", "index.html"), "w", encoding="utf-8").write(page)
 
     print(today, summary)
+    print(f"신규 {len(new_ids)}곳:")
+    for p in places:
+        if p["id"] in new_ids:
+            print(f"  {p['distance_m']}m {p['place_name']} ({p['category_name']})")
 
 
 if __name__ == "__main__":
