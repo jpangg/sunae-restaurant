@@ -1,3 +1,8 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>수내역 1km 맛집 지도</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -86,8 +91,12 @@ footer{font-size:12px;color:var(--muted)}
 .leaflet-popup-tip{width:17px;height:17px;padding:1px;margin:-10px auto 0;transform:rotate(45deg);background:var(--panel)}
 .leaflet-popup-close-button{position:absolute;top:0;right:0;border:none;text-align:center;width:24px;height:24px;font:16px/24px Tahoma,Verdana,sans-serif;color:var(--muted);text-decoration:none;background:transparent}
 .leaflet-tooltip{position:absolute;padding:3px 7px;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:4px;white-space:nowrap;pointer-events:none;font-size:12px}
+.leaflet-container img.leaflet-tile{max-width:none!important;max-height:none!important;width:256px;height:256px;padding:0}
+.leaflet-tile{user-select:none;visibility:hidden}.leaflet-tile-loaded{visibility:inherit}
 .ring-label{background:transparent;border:none;color:var(--muted);font-family:var(--mono);font-size:11px;box-shadow:none;padding:0}
 </style>
+</head>
+<body>
 
 <div class="wrap">
   <header>
@@ -105,7 +114,7 @@ footer{font-size:12px;color:var(--muted)}
         <span><i class="dot" style="background:var(--food)"></i>음식점(FD6)</span>
         <span><i class="dot" style="background:var(--cafe)"></i>카페(CE7)</span>
         <span><i class="dot" style="background:var(--station)"></i>수내역</span>
-        <span>동심원 250 · 500 · 1000m · 배경 지도 타일 없음(마커의 카카오맵 링크로 위치 확인)</span>
+        <span>동심원 250 · 500 · 1000m</span>
       </div>
     </div>
 
@@ -139,13 +148,14 @@ const top1=c=>c.split(" > ")[0];
 let P=[],markers=new Map(),state={q:"",g:"",cat:"",rad:1000,sort:"d"},active=null;
 
 const map=L.map("map",{zoomControl:true,preferCanvas:true,minZoom:13,maxZoom:19}).setView([C.lat,C.lng],15);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'}).addTo(map);
 L.control.scale({imperial:false}).addTo(map);
 map.attributionControl.setPrefix(false).addAttribution("데이터: 카카오 로컬 API");
 const rings=[];
 function drawRings(){
   rings.forEach(r=>r.remove());rings.length=0;
   [250,500,1000].forEach(r=>{
-    rings.push(L.circle([C.lat,C.lng],{radius:r,color:css("--ring"),weight:1,dashArray:r===1000?null:"4 4",fill:r===1000,fillColor:css("--panel"),fillOpacity:.5,interactive:false}).addTo(map));
+    rings.push(L.circle([C.lat,C.lng],{radius:r,color:css("--station"),weight:r===1000?2:1,opacity:.7,dashArray:r===1000?null:"4 4",fill:false,interactive:false}).addTo(map));
     rings.push(L.tooltip({permanent:true,direction:"right",className:"ring-label",offset:[2,0]}).setLatLng([C.lat,C.lng+r/(111320*Math.cos(C.lat*Math.PI/180))]).setContent(r+"m").addTo(map));
   });
   rings.push(L.circleMarker([C.lat,C.lng],{radius:8,color:css("--panel"),weight:2,fillColor:css("--station"),fillOpacity:1}).bindTooltip("수내역").addTo(map));
@@ -222,3 +232,5 @@ fetch("places.json").then(r=>r.json()).then(d=>{
   stats();build();renderCats();render();
 }).catch(()=>{document.getElementById("count").textContent="목록 데이터를 불러오지 못했습니다. 페이지를 새로고침해 주세요."});
 </script>
+</body>
+</html>

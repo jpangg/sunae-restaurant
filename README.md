@@ -22,4 +22,4 @@ python3 fetch.py places.json
 
 401/403이 나오면 카카오 개발자 콘솔에서 해당 앱의 '카카오맵' 사용 설정이 켜져 있는지 확인하세요.
 
-`map/index.html`은 `fetch()`로 데이터를 읽기 때문에 로컬 서버로 열어야 합니다 (`python3 -m http.server`). 이 페이지는 `<html>`/`<head>` 태그 없이 작성했지만 브라우저에서는 그대로 열립니다.
+지도 페이지: https://jpangg.github.io/sunae-restaurant/map/ (GitHub Pages, OpenStreetMap 배경). 로컬에서 볼 때는 `fetch()`로 데이터를 읽기 때문에 로컬 서버(`python3 -m http.server`)로 열어야 합니다.
