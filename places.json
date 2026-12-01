@@ -2679,6 +2679,21 @@
    "address_name": "경기 성남시 분당구 수내동 8-4",
    "category_group_code": "FD6",
    "category_group_name": "음식점",
+   "category_name": "음식점 > 일식 > 돈까스,우동 > 엠브로돈까스",
+   "distance": "",
+   "id": "185727362",
+   "phone": "",
+   "place_name": "엠브로돈까스 분당수내점",
+   "place_url": "http://place.map.kakao.com/185727362",
+   "road_address_name": "경기 성남시 분당구 황새울로258번길 10-9",
+   "x": "127.116070689376",
+   "y": "37.3800465272831",
+   "distance_m": 236
+  },
+  {
+   "address_name": "경기 성남시 분당구 수내동 8-4",
+   "category_group_code": "FD6",
+   "category_group_name": "음식점",
    "category_name": "음식점 > 술집 > 호프,요리주점 > 역전할머니맥주",
    "distance": "",
    "id": "1872745687",
@@ -2703,21 +2718,6 @@
    "road_address_name": "경기 성남시 분당구 황새울로258번길 10-9",
    "x": "127.116070689377",
    "y": "37.380046527292",
-   "distance_m": 236
-  },
-  {
-   "address_name": "경기 성남시 분당구 수내동 8-4",
-   "category_group_code": "FD6",
-   "category_group_name": "음식점",
-   "category_name": "음식점 > 일식 > 돈까스,우동 > 엠브로돈까스",
-   "distance": "",
-   "id": "185727362",
-   "phone": "",
-   "place_name": "엠브로돈까스 분당수내점",
-   "place_url": "http://place.map.kakao.com/185727362",
-   "road_address_name": "경기 성남시 분당구 황새울로258번길 10-9",
-   "x": "127.116070689376",
-   "y": "37.3800465272831",
    "distance_m": 236
   },
   {
@@ -4399,6 +4399,21 @@
    "x": "127.11712091702717",
    "y": "37.375800766494265",
    "distance_m": 389
+  },
+  {
+   "address_name": "경기 성남시 분당구 수내동 32",
+   "category_group_code": "FD6",
+   "category_group_name": "음식점",
+   "category_name": "음식점 > 분식",
+   "distance": "",
+   "id": "1670477595",
+   "phone": "",
+   "place_name": "만나분식",
+   "place_url": "http://place.map.kakao.com/1670477595",
+   "road_address_name": "경기 성남시 분당구 내정로165번길 38",
+   "x": "127.117204490223",
+   "y": "37.3758169021371",
+   "distance_m": 392
   },
   {
    "address_name": "경기 성남시 분당구 수내동 1-1",
@@ -6483,6 +6498,21 @@
    "road_address_name": "경기 성남시 분당구 판교역로10번길 14",
    "x": "127.111718289047",
    "y": "37.384781092962",
+   "distance_m": 739
+  },
+  {
+   "address_name": "경기 성남시 분당구 백현동 585-2",
+   "category_group_code": "FD6",
+   "category_group_name": "음식점",
+   "category_name": "음식점 > 양식",
+   "distance": "",
+   "id": "309431739",
+   "phone": "",
+   "place_name": "티카",
+   "place_url": "http://place.map.kakao.com/309431739",
+   "road_address_name": "경기 성남시 분당구 동판교로52번길 21-17",
+   "x": "127.114234556576",
+   "y": "37.3851057605395",
    "distance_m": 739
   },
   {
