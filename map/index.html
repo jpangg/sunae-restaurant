@@ -124,7 +124,7 @@ footer{font-size:12px;color:var(--muted)}
         <div class="row chips" id="cats" aria-label="업종"></div>
         <div class="row">
           <label class="rng" for="rad">최대 거리 <input type="range" id="rad" min="100" max="1000" step="50" value="1000"><output id="radv">1000m</output></label>
-          <span class="seg"><button type="button" id="onlynew" aria-pressed="false">신규만</button> <button type="button" id="nomeat" aria-pressed="false" title="구이·갈비·삼겹살·곱창·오리·양꼬치 등. 찜닭·삼계탕·족발·보쌈은 포함하지 않음">고깃집 제외</button></span>
+          <span class="seg"><button type="button" id="onlynew" aria-pressed="false">신규만</button> <button type="button" id="nomeat" aria-pressed="false" hidden title="한식 중 구이·갈비·삼겹살·곱창·오리 등. 찜닭·삼계탕·족발·보쌈은 포함하지 않음">고깃집 제외</button></span>
           <select id="sort" aria-label="정렬"><option value="d">거리순</option><option value="n">이름순</option></select>
         </div>
       </div>
@@ -157,8 +157,8 @@ const top1=c=>c.split(" > ")[0];
 const GV={FD6:"--food",BAR:"--bar",SNK:"--snack",CE7:"--cafe"};
 const SUB={BAR:"기타 술집",SNK:"기타 간식"};
 const grpOf=p=>p.g==="CE7"?"CE7":top1(p.c)==="술집"?"BAR":top1(p.c)==="간식"?"SNK":"FD6";
-// 고깃집 = 카카오 "한식 > 육류,고기"(닭요리·족발,보쌈 제외) + "중식 > 양꼬치"
-const isMeat=c=>{const s=c.split(" > ");if(s[0]==="한식"&&s[1]==="육류,고기")return !["닭요리","족발,보쌈"].includes(s[2]);return s[0]==="중식"&&s[1]==="양꼬치"};
+// 고깃집 = 카카오 "한식 > 육류,고기"(닭요리·족발,보쌈 제외). "고깃집 제외"는 업종 "한식"을 골랐을 때만 표시
+const isMeat=c=>{const s=c.split(" > ");return s[0]==="한식"&&s[1]==="육류,고기"&&!["닭요리","족발,보쌈"].includes(s[2])};
 const catKey=p=>SUB[p.g]?(p.c.split(" > ")[1]||SUB[p.g]):top1(p.c);
 let P=[],markers=new Map(),state={q:"",g:"",cat:"",rad:1000,sort:"d",onlyNew:false,noMeat:false},active=null,LATEST="",BASE="";
 
@@ -194,7 +194,7 @@ function build(){
 }
 function filtered(){
   const q=state.q.toLowerCase();
-  let r=P.filter(p=>(!state.g||p.g===state.g)&&(!state.cat||catKey(p)===state.cat)&&p.d<=state.rad&&(!state.onlyNew||p.nw)&&(!state.noMeat||!p.meat)&&(!q||(p.n+" "+p.c+" "+p.a).toLowerCase().includes(q)));
+  let r=P.filter(p=>(!state.g||p.g===state.g)&&(!state.cat||catKey(p)===state.cat)&&p.d<=state.rad&&(!state.onlyNew||p.nw)&&(!(state.noMeat&&state.cat==="한식")||!p.meat)&&(!q||(p.n+" "+p.c+" "+p.a).toLowerCase().includes(q)));
   if(state.sort==="n")r=r.slice().sort((a,b)=>a.n.localeCompare(b.n,"ko"));
   return r;
 }
@@ -203,6 +203,8 @@ function renderCats(){
   base.forEach(p=>{const k=catKey(p);cnt[k]=(cnt[k]||0)+1});
   const keys=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
   if(state.cat&&!cnt[state.cat])state.cat="";
+  const nm=document.getElementById("nomeat");nm.hidden=state.cat!=="한식";
+  if(nm.hidden&&state.noMeat){state.noMeat=false;nm.setAttribute("aria-pressed","false")}
   document.getElementById("cats").innerHTML=`<button type="button" data-c="" aria-pressed="${!state.cat}">모든 업종</button>`+
     keys.map(k=>`<button type="button" data-c="${esc(k)}" aria-pressed="${state.cat===k}">${esc(k)}<small>${cnt[k]}</small></button>`).join("");
 }
