@@ -144,7 +144,7 @@ footer{font-size:12px;color:var(--muted)}
       </div>
     </div>
   </div>
-  <footer>거리는 역 좌표 기준 직선거리입니다. 카카오 장소 데이터는 폐업·이전이 늦게 반영될 수 있으니 방문 전 지도 앱에서 확인하세요. 네이버 지도 링크는 가게 이름 검색 결과로 열립니다.</footer>
+  <footer>거리는 역 좌표 기준 직선거리입니다. 카카오 장소 데이터는 폐업·이전이 늦게 반영될 수 있으니 방문 전 카카오맵에서 확인하세요.</footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
@@ -176,10 +176,8 @@ function drawRings(){
 const layer=L.layerGroup().addTo(map);
 
 function popup(p){
-  return `<b>${esc(p.n)}</b>${p.nw?'<span class="badge">NEW</span>':""}<br>${esc(p.c)}<br>${p.d}m · ${esc(p.a)}${p.t?`<br>☎ ${esc(p.t)}`:""}<br><a href="${esc(naver(p))}" target="_blank" rel="noopener">네이버 지도에서 보기 ↗</a>`;
+  return `<b>${esc(p.n)}</b>${p.nw?'<span class="badge">NEW</span>':""}<br>${esc(p.c)}<br>${p.d}m · ${esc(p.a)}${p.t?`<br>☎ ${esc(p.t)}`:""}<br><a href="${esc(p.u)}" target="_blank" rel="noopener">카카오맵에서 보기 ↗</a>`;
 }
-// 네이버 지도 장소 id는 카카오 데이터로 알 수 없어, 가게 이름 + "분당" 검색 링크로 연결
-const naver=p=>"https://map.naver.com/p/search/"+encodeURIComponent(p.n+" 분당");
 function colorOf(p){return css(GV[p.g])}
 
 function build(){
@@ -214,7 +212,7 @@ function render(){
   ol.innerHTML=r.map(p=>`<li class="item${active===p.id?" on":""}${p.nw?" nw":""}" data-id="${p.id}" tabindex="0">
     <i class="dot" style="background:var(${GV[p.g]})"></i>
     <span class="nm">${esc(p.n)}${p.nw?'<span class="badge">NEW</span>':""}</span><span class="ds">${p.d}m</span>
-    <span class="meta">${esc(p.c)} · ${esc(p.a)}${p.t?` · ${esc(p.t)}`:""} · <a href="${esc(naver(p))}" target="_blank" rel="noopener">네이버 지도 ↗</a></span></li>`).join("");
+    <span class="meta">${esc(p.c)} · ${esc(p.a)}${p.t?` · ${esc(p.t)}`:""} · <a href="${esc(p.u)}" target="_blank" rel="noopener">카카오맵 ↗</a></span></li>`).join("");
 }
 function highlight(id,fly){
   active=id;const p=P[id],m=markers.get(id);
