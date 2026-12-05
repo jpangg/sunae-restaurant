@@ -67,6 +67,9 @@ ol.list{list-style:none;margin:0;padding:0}
 .item .meta a{color:var(--station);text-decoration:none;white-space:nowrap}
 .item .meta a:hover{text-decoration:underline}
 .empty{padding:24px 12px;color:var(--muted)}
+.grp{display:flex;justify-content:space-between;gap:8px;padding:8px 14px;background:var(--chip);border-bottom:1px solid var(--line);font-size:13px;font-weight:700;position:sticky;top:0;z-index:2}
+.grp small{font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+@media (min-width:861px){.grp{position:static}}
 footer{font-size:12px;color:var(--muted)}
 /* Leaflet 1.9.4 최소 CSS (외부 스타일시트 불가로 인라인) */
 .leaflet-pane,.leaflet-tile,.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-tile-container,.leaflet-pane>svg,.leaflet-pane>canvas,.leaflet-zoom-box,.leaflet-image-layer,.leaflet-layer{position:absolute;left:0;top:0}
@@ -125,7 +128,7 @@ footer{font-size:12px;color:var(--muted)}
         <div class="row">
           <label class="rng" for="rad">최대 거리 <input type="range" id="rad" min="100" max="1000" step="50" value="1000"><output id="radv">1000m</output></label>
           <span class="seg"><button type="button" id="onlynew" aria-pressed="false">신규만</button> <button type="button" id="nomeat" aria-pressed="false" hidden title="한식 중 구이·갈비·삼겹살·곱창·오리 등. 찜닭·삼계탕·족발·보쌈은 포함하지 않음">고깃집 제외</button></span>
-          <select id="sort" aria-label="정렬"><option value="d">거리순</option><option value="n">이름순</option></select>
+          <select id="sort" aria-label="정렬"><option value="d">거리순</option><option value="n">이름순</option><option value="a">주소순 (길별로 묶기)</option></select>
         </div>
       </div>
       <div class="count" id="count">불러오는 중…</div>
@@ -182,6 +185,9 @@ function popup(p){
 }
 // 네이버 지도 장소 id는 카카오 데이터로 알 수 없어, 가게 이름 + "분당" 검색 링크로 연결
 const naver=p=>"https://map.naver.com/p/search/"+encodeURIComponent(p.n+" 분당");
+// 주소순: 도로명(예: 수내로46번길) → 건물번호 순. 같은 길·같은 건물의 가게가 붙어서 보임
+const KO=new Intl.Collator("ko",{numeric:true});
+const addr=p=>{if(!p._ad){const m=p.a.replace(/^경기 성남시 분당구 /,"").match(/^(.*?)\s+(\d+)(?:-(\d+))?$/);p._ad=m?{road:m[1],no:+m[2],sub:+(m[3]||0)}:{road:p.a,no:0,sub:0}}return p._ad};
 function colorOf(p){return css(GV[p.g])}
 
 function build(){
@@ -196,6 +202,7 @@ function filtered(){
   const q=state.q.toLowerCase();
   let r=P.filter(p=>(!state.g||p.g===state.g)&&(!state.cat||catKey(p)===state.cat)&&p.d<=state.rad&&(!state.onlyNew||p.nw)&&(!(state.noMeat&&state.cat==="한식")||!p.meat)&&(!q||(p.n+" "+p.c+" "+p.a).toLowerCase().includes(q)));
   if(state.sort==="n")r=r.slice().sort((a,b)=>a.n.localeCompare(b.n,"ko"));
+  if(state.sort==="a")r=r.slice().sort((a,b)=>{const x=addr(a),y=addr(b);return KO.compare(x.road,y.road)||x.no-y.no||x.sub-y.sub||a.d-b.d});
   return r;
 }
 function renderCats(){
@@ -215,10 +222,12 @@ function render(){
   document.getElementById("count").textContent=`${r.length}곳 표시 (음식점 ${n("FD6")} · 술집 ${n("BAR")} · 간식 ${n("SNK")} · 카페 ${n("CE7")})${state.noMeat?` · 고깃집 ${P.filter(p=>p.meat).length}곳 제외`:""}`;
   const ol=document.getElementById("list");
   if(!r.length){ol.innerHTML=`<li class="empty">${state.onlyNew&&!P.some(p=>p.nw)?`아직 신규 가게가 없습니다. ${esc(BASE)} 첫 조회 이후 매달 갱신 때 새로 생긴 곳이 여기에 NEW로 표시됩니다.`:"조건에 맞는 곳이 없습니다. 검색어나 거리를 바꿔 보세요."}</li>`;return}
-  ol.innerHTML=r.map(p=>`<li class="item${active===p.id?" on":""}${p.nw?" nw":""}" data-id="${p.id}" tabindex="0">
+  const roadCnt={};if(state.sort==="a")r.forEach(p=>{const k=addr(p).road;roadCnt[k]=(roadCnt[k]||0)+1});
+  let prevRoad=null;
+  ol.innerHTML=r.map(p=>{let h="";if(state.sort==="a"){const k=addr(p).road;if(k!==prevRoad){prevRoad=k;h=`<li class="grp"><span>${esc(k)}</span><small>${roadCnt[k]}곳</small></li>`}}return h+`<li class="item${active===p.id?" on":""}${p.nw?" nw":""}" data-id="${p.id}" tabindex="0">
     <i class="dot" style="background:var(${GV[p.g]})"></i>
     <span class="nm">${esc(p.n)}${p.nw?'<span class="badge">NEW</span>':""}</span><span class="ds">${p.d}m</span>
-    <span class="meta">${esc(p.c)} · ${esc(p.a)}${p.t?` · ${esc(p.t)}`:""} · <a href="${esc(p.u)}" target="_blank" rel="noopener">카카오맵 ↗</a> · <a href="${esc(naver(p))}" target="_blank" rel="noopener">네이버 지도 ↗</a></span></li>`).join("");
+    <span class="meta">${esc(p.c)} · ${esc(p.a)}${p.t?` · ${esc(p.t)}`:""} · <a href="${esc(p.u)}" target="_blank" rel="noopener">카카오맵 ↗</a> · <a href="${esc(naver(p))}" target="_blank" rel="noopener">네이버 지도 ↗</a></span></li>`}).join("");
 }
 function highlight(id,fly){
   active=id;const p=P[id],m=markers.get(id);
