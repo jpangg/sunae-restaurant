@@ -1,9 +1,12 @@
-import json, math, os, sys, time, urllib.parse, urllib.request
+"""카카오 로컬 API로 중심점 반경 안의 음식점(FD6)·카페(CE7)를 모은다.
+
+사용: python3 fetch.py OUT.json                       # 수내역 반경 1000m (기본)
+      python3 fetch.py OUT.json --center X,Y,이름 --radius 500
+"""
+import argparse, json, math, os, sys, time, urllib.parse, urllib.request
 
 KEY = os.environ.get("KAKAO_REST_API_KEY", "")
 BASE = "https://dapi.kakao.com/v2/local"
-RADIUS = 1000
-OUT = sys.argv[1] if len(sys.argv) > 1 else "places.json"
 
 
 def get(path, **params):
@@ -44,7 +47,17 @@ def search_rect(cat, x1, y1, x2, y2, depth=0):
 
 
 def main():
-    cx, cy, name = center()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("out", nargs="?", default="places.json")
+    ap.add_argument("--center", help="X,Y,이름 (경도,위도,표시 이름). 없으면 수내역")
+    ap.add_argument("--radius", type=int, default=1000)
+    args = ap.parse_args()
+    RADIUS, OUT = args.radius, args.out
+    if args.center:
+        x, y, name = args.center.split(",", 2)
+        cx, cy = float(x), float(y)
+    else:
+        cx, cy, name = center()
     dlat = RADIUS / 111320
     dlon = RADIUS / (111320 * math.cos(math.radians(cy)))
     places = {}
@@ -56,7 +69,7 @@ def main():
                 p["distance_m"] = round(dist)
                 places[p["id"]] = p
     rows = sorted(places.values(), key=lambda p: p["distance_m"])
-    json.dump({"center": {"name": name, "x": cx, "y": cy}, "places": rows},
+    json.dump({"center": {"name": name, "x": cx, "y": cy, "radius": RADIUS}, "places": rows},
               open(OUT, "w"), ensure_ascii=False, indent=1)
     print(f"{name} ({cy:.5f},{cx:.5f}): {len(rows)} places -> {OUT}")
 
