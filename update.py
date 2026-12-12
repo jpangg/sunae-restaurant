@@ -1,6 +1,6 @@
 """월간 갱신: 지역(SITES)마다 카카오 로컬 API로 다시 조회하고 데이터·지도·README를 갱신한다.
 
-지역마다 폴더가 하나씩 있다 (수내역은 저장소 최상위, 태남프라자는 taenam/).
+지역마다 폴더가 하나씩 있다 (수내역은 저장소 최상위, 태남프라자는 taenam/, 청담르엘은 cheongdam/).
   places.json      카카오 API 결과 (거리순)
   first_seen.json  카카오 장소 id → 처음 발견한 날짜. 지도는 가장 최근 갱신에서 처음 발견된 곳을 NEW로 표시
   map/index.html   지도 페이지 (모든 지역이 최상위 map/index.html 과 같은 파일을 씀)
@@ -20,11 +20,15 @@ P = lambda *a: os.path.join(ROOT, *a)
 SITES = [
     {"key": "sunae", "dir": ".", "center": None, "radius": 1000, "min_places": 100,
      "name": "수내역", "title": "수내역 반경 1km 음식점·술집·간식·카페",
-     "sub": "성남시 분당구 · 신분당선/수인분당선 수내역 기준 직선거리", "readme": "- 전체"},
+     "sub": "성남시 분당구 · 신분당선/수인분당선 수내역 기준 직선거리", "area": "분당", "readme": "- 전체"},
     {"key": "taenam", "dir": "taenam", "center": "127.106442646126,37.3710624569728,태남프라자",
      "radius": 500, "min_places": 50,
      "name": "태남프라자", "title": "정자동 태남프라자 반경 500m 음식점·술집·간식·카페",
-     "sub": "성남시 분당구 정자동 · 태남프라자(정자일로 234) 기준 직선거리", "readme": "- 태남프라자 500m: 전체"},
+     "sub": "성남시 분당구 정자동 · 태남프라자(정자일로 234) 기준 직선거리", "area": "분당", "readme": "- 태남프라자 500m: 전체"},
+    {"key": "cheongdam", "dir": "cheongdam", "center": "127.058931216448,37.5218560684487,청담르엘",
+     "radius": 1000, "min_places": 100,
+     "name": "청담르엘", "title": "청담르엘 반경 1km 음식점·술집·간식·카페",
+     "sub": "서울 강남구 청담동 · 청담르엘아파트(학동로 607) 기준 직선거리", "area": "청담", "readme": "- 청담르엘 1km: 전체"},
 ]
 
 
@@ -78,7 +82,7 @@ def write_map(site, places, first_seen, date):
     c = load(P(site["dir"], "places.json"), {}).get("center", {})
     dump(os.path.join(d, "site.json"), {
         "name": site["name"], "title": site["title"], "sub": site["sub"], "date": date,
-        "lat": c.get("y"), "lng": c.get("x"), "radius": site["radius"]})
+        "lat": c.get("y"), "lng": c.get("x"), "radius": site["radius"], "area": site["area"]})
 
 
 def summary(site, places):
